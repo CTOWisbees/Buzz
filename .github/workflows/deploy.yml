@@ -10,14 +10,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Configure SSH Key
-        uses: webfactory/ssh-agent@v0.9.0
-        with:
-          ssh-private-key: ${{ secrets.VULTR_SSH_KEY }}
+        env:
+          SSH_KEY: ${{ secrets.VULTR_SSH_KEY }}
+        run: |
+          set -e
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          if [ -z "$SSH_KEY" ]; then
+            echo "::error::VULTR_SSH_KEY secret is empty! Add the private key from C:\\Users\\Admin\\.ssh\\id_ed25519 in GitHub Settings -> Secrets -> Actions."
+            exit 1
+          fi
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/vultr_key
+          chmod 600 ~/.ssh/vultr_key
+          if ! grep -q "BEGIN .*PRIVATE KEY" ~/.ssh/vultr_key; then
+            echo "::error::VULTR_SSH_KEY does not look like a private key (missing BEGIN PRIVATE KEY). Do NOT paste id_ed25519.pub; paste the private key id_ed25519."
+            exit 1
+          fi
+          ssh-keygen -y -f ~/.ssh/vultr_key >/dev/null
 
       - name: Pull & Sync into Discourse app container
         run: |
           set -e
-          ssh -o StrictHostKeyChecking=no "${{ secrets.VULTR_USER }}@${{ secrets.VULTR_HOST }}" 'bash -s' <<'ENDSSH'
+          ssh -i ~/.ssh/vultr_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=no "${{ secrets.VULTR_USER }}@${{ secrets.VULTR_HOST }}" 'bash -s' <<'ENDSSH'
             set -e
             cd /opt/wisbees-buzz
             git fetch origin production
