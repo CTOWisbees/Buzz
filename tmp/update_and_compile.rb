@@ -26,7 +26,9 @@ else
     ChildTheme.create!(parent_theme_id: default_theme.id, child_theme_id: target_theme.id)
   end
   tf_scss = ThemeField.find_or_initialize_by(theme_id: target_theme.id, target_id: 0, name: "scss")
+  tf_scss.type_id = ThemeField.types[:scss]
   tf_js = ThemeField.find_or_initialize_by(theme_id: target_theme.id, target_id: 0, name: "head_tag")
+  tf_js.type_id = ThemeField.types[:html]
 end
 
 tf_scss.value = scss_content
