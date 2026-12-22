@@ -1928,12 +1928,6 @@ function renderDashboardHtml() {
           <div>
             <h1 class="wb-dash-title">IPOs &amp; NFOs</h1>
             <p class="wb-dash-subtitle">Live issues from BSE, Groww and AMFI, with DRHP, RHP and SID documents.</p>
-            ${d.scraped_at ? `
-              <div class="wb-sync-strip">
-                <span class="wb-sync-dot"></span>
-                <span>Live Sync: ${esc(d.scraped_at)}</span>
-              </div>
-            ` : ''}
           </div>
           <div class="wb-dash-search-box">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
