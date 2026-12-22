@@ -2068,7 +2068,7 @@ function renderDashboardHtml() {
 // --------------------------------------------------------------------------
 // THEME TOGGLE & DARK MODE CONTROLLER
 // --------------------------------------------------------------------------
-const LOGO_LIGHT = '/uploads/default/original/1X/8f4afe8dc48b47cefb564ab82ce3bf0b195c09b6.png';
+const LOGO_LIGHT = '/images/wisbees-logo.png';
 const LOGO_DARK = '/uploads/default/original/1X/a80dde93f1872e002854c491772a877411527e2a.png';
 
 function initThemeMode() {
