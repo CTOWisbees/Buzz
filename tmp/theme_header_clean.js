@@ -2117,13 +2117,12 @@ function applySidebarTabFromUrl() {
     const tab = params.get('tab');
     const nfoStatus = params.get('nfo_status');
     if (tab) {
-      appState.tab = tab;
-      if (nfoStatus && typeof appState.nfoStatus !== 'undefined') {
-        appState.nfoStatus = nfoStatus;
-      }
+      appState.activeTab = tab;
+      appState.nfoFilter = nfoStatus || 'all';
     }
   } catch (e) { }
 }
+applySidebarTabFromUrl();
 
 if (!window.__wbSidebarClickBound) {
   window.__wbSidebarClickBound = true;
@@ -2138,8 +2137,10 @@ if (!window.__wbSidebarClickBound) {
       const u = new URL(href, window.location.origin);
       const tab = u.searchParams.get('tab') || 'overview';
       const nfoStatus = u.searchParams.get('nfo_status') || 'all';
-      appState.tab = tab;
-      if (typeof appState.nfoStatus !== 'undefined') appState.nfoStatus = nfoStatus;
+      appState.activeTab = tab;
+      appState.nfoFilter = nfoStatus;
+      appState.activeDossierSlug = null;
+      appState.activeNfoSlug = null;
       window.history.replaceState({}, '', u.pathname + u.search);
       rerenderCurrentView();
       syncSidebarHighlight();
@@ -2151,8 +2152,8 @@ function syncSidebarHighlight() {
   try {
     document.getElementById('wb-sidebar-markets')?.remove();
     const isDash = document.body.classList.contains('wb-dash-active');
-    const tab = appState.tab || 'overview';
-    const nfoSt = appState.nfoStatus || 'all';
+    const tab = appState.activeTab || 'overview';
+    const nfoSt = appState.nfoFilter || 'all';
     const sidebarLinks = document.querySelectorAll('.sidebar-wrapper a.sidebar-section-link');
     sidebarLinks.forEach(link => {
       link.style.backgroundColor = '';
