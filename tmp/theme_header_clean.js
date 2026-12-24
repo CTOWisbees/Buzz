@@ -2111,10 +2111,48 @@ function initThemeMode() {
 }
 initThemeMode();
 
+function applySidebarTabFromUrl() {
+  try {
+    const params = new URLSearchParams(window.location.search || '');
+    const tab = params.get('tab');
+    const nfoStatus = params.get('nfo_status');
+    if (tab) {
+      appState.tab = tab;
+      if (nfoStatus && typeof appState.nfoStatus !== 'undefined') {
+        appState.nfoStatus = nfoStatus;
+      }
+    }
+  } catch (e) { }
+}
+
+if (!window.__wbSidebarClickBound) {
+  window.__wbSidebarClickBound = true;
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('.sidebar-wrapper a.sidebar-section-link');
+    if (!link) return;
+    const href = link.getAttribute('href') || '';
+    if (!href.includes('/c/ipo-nfo/')) return;
+    if (!document.body.classList.contains('wb-dash-active')) return;
+    e.preventDefault();
+    try {
+      const u = new URL(href, window.location.origin);
+      const tab = u.searchParams.get('tab') || 'overview';
+      const nfoStatus = u.searchParams.get('nfo_status') || 'all';
+      appState.tab = tab;
+      if (typeof appState.nfoStatus !== 'undefined') appState.nfoStatus = nfoStatus;
+      window.history.replaceState({}, '', u.pathname + u.search);
+      rerenderCurrentView();
+      syncSidebarHighlight();
+    } catch (err) { }
+  }, true);
+}
+
 function syncSidebarHighlight() {
   try {
     document.getElementById('wb-sidebar-markets')?.remove();
     const isDash = document.body.classList.contains('wb-dash-active');
+    const tab = appState.tab || 'overview';
+    const nfoSt = appState.nfoStatus || 'all';
     const sidebarLinks = document.querySelectorAll('.sidebar-wrapper a.sidebar-section-link');
     sidebarLinks.forEach(link => {
       link.style.backgroundColor = '';
@@ -2123,11 +2161,15 @@ function syncSidebarHighlight() {
       link.classList.remove('wb-sidebar-active');
 
       const txt = (link.textContent || '').trim().toLowerCase();
-      if (isDash && txt.includes('all ipo')) {
-        link.classList.add('wb-sidebar-active');
-      } else if (txt === 'topics' && isDash) {
-        link.classList.remove('active');
-      }
+      if (!isDash) return;
+      if (tab === 'overview' && txt === 'all ipos') link.classList.add('wb-sidebar-active');
+      else if (tab === 'open' && txt === 'open ipos') link.classList.add('wb-sidebar-active');
+      else if (tab === 'upcoming' && txt === 'upcoming ipos') link.classList.add('wb-sidebar-active');
+      else if (tab === 'closed' && txt === 'closed ipos') link.classList.add('wb-sidebar-active');
+      else if (tab === 'nfos' && nfoSt === 'open' && txt === 'open nfos') link.classList.add('wb-sidebar-active');
+      else if (tab === 'nfos' && nfoSt === 'closed' && txt === 'closed nfos') link.classList.add('wb-sidebar-active');
+      else if (tab === 'nfos' && nfoSt === 'all' && txt === 'all nfos') link.classList.add('wb-sidebar-active');
+      else if (txt === 'topics') link.classList.remove('active');
     });
   } catch (e) { }
 }
