@@ -2111,65 +2111,9 @@ function initThemeMode() {
 }
 initThemeMode();
 
-function ensureSidebarMarketSection() {
-  try {
-    const sections = document.querySelector('.sidebar-sections');
-    if (!sections || document.getElementById('wb-sidebar-markets')) return;
-    const catSec = sections.querySelector('.sidebar-section[data-section-name="categories"]');
-    const sec = document.createElement('div');
-    sec.id = 'wb-sidebar-markets';
-    sec.className = 'sidebar-section sidebar-section-wrapper sidebar-section-markets';
-    const dashUrl = window.location.hostname === 'localhost' ? '/c/ipo-nfo/5' : '/c/ipo-nfo/27';
-    sec.innerHTML = `
-      <div class="sidebar-section-header-wrapper sidebar-row">
-        <span class="sidebar-section-header sidebar-section-header-collapsable btn-flat">
-          <span class="sidebar-section-header-text">IPO &amp; NFO</span>
-        </span>
-      </div>
-      <div class="sidebar-section-content">
-        <ul class="sidebar-section-link-wrapper">
-          <li class="sidebar-section-link-wrapper">
-            <a href="${dashUrl}" id="wb-nav-ipos" class="sidebar-section-link sidebar-row">
-              <span class="sidebar-section-link-prefix icon">📈</span>
-              <span class="sidebar-section-link-content-text">IPOs</span>
-            </a>
-          </li>
-          <li class="sidebar-section-link-wrapper">
-            <a href="${dashUrl}?tab=nfos" id="wb-nav-nfos" class="sidebar-section-link sidebar-row">
-              <span class="sidebar-section-link-prefix icon">💼</span>
-              <span class="sidebar-section-link-content-text">NFOs</span>
-            </a>
-          </li>
-        </ul>
-      </div>
-    `;
-    if (catSec) {
-      sections.insertBefore(sec, catSec);
-    } else {
-      sections.appendChild(sec);
-    }
-    sec.querySelector('#wb-nav-ipos')?.addEventListener('click', (e) => {
-      if (document.body.classList.contains('wb-dash-active')) {
-        e.preventDefault();
-        appState.tab = 'overview';
-        rerenderCurrentView();
-        syncSidebarHighlight();
-      }
-    });
-    sec.querySelector('#wb-nav-nfos')?.addEventListener('click', (e) => {
-      if (document.body.classList.contains('wb-dash-active')) {
-        e.preventDefault();
-        appState.tab = 'nfos';
-        rerenderCurrentView();
-        syncSidebarHighlight();
-      }
-    });
-  } catch (e) { }
-}
-
 function syncSidebarHighlight() {
   try {
-    ensureSidebarMarketSection();
+    document.getElementById('wb-sidebar-markets')?.remove();
     const isDash = document.body.classList.contains('wb-dash-active');
     const sidebarLinks = document.querySelectorAll('.sidebar-wrapper a.sidebar-section-link');
     sidebarLinks.forEach(link => {
@@ -2179,11 +2123,7 @@ function syncSidebarHighlight() {
       link.classList.remove('wb-sidebar-active');
 
       const txt = (link.textContent || '').trim().toLowerCase();
-      if (isDash && link.id === 'wb-nav-ipos' && appState.tab !== 'nfos') {
-        link.classList.add('wb-sidebar-active');
-      } else if (isDash && link.id === 'wb-nav-nfos' && appState.tab === 'nfos') {
-        link.classList.add('wb-sidebar-active');
-      } else if (isDash && txt.includes('all ipo')) {
+      if (isDash && txt.includes('all ipo')) {
         link.classList.add('wb-sidebar-active');
       } else if (txt === 'topics' && isDash) {
         link.classList.remove('active');
