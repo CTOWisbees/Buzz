@@ -347,9 +347,31 @@ function fmtCrore(val) {
   return (n < 0 ? '-₹' : '₹') + absStr + ' Cr';
 }
 
+function parseIpoCloseDateIso(item) {
+  const raw = item.close_date_iso || item.end_date_iso || item.close_date || item.end_date || item.bidding_end || '';
+  if (/^\d{4}-\d{2}-\d{2}/.test(String(raw))) return String(raw).slice(0, 10);
+  const datesStr = String(item.dates || item.open_close || '');
+  const parts = datesStr.split(/[—–-]/);
+  const lastPart = (parts[parts.length - 1] || '').trim();
+  const m = lastPart.match(/(\d{1,2})\s+([A-Za-z]{3,9})(?:\s+(\d{4}))?/);
+  if (!m) return '';
+  const months = { jan:'01', feb:'02', mar:'03', apr:'04', may:'05', jun:'06', jul:'07', aug:'08', sep:'09', oct:'10', nov:'11', dec:'12' };
+  const mon = months[m[2].slice(0, 3).toLowerCase()];
+  if (!mon) return '';
+  const yr = m[3] || String(new Date().getFullYear());
+  return `${yr}-${mon}-${String(m[1]).padStart(2, '0')}`;
+}
+
+function getTodayIstIso() {
+  const now = new Date(Date.now() + 5.5 * 3600 * 1000);
+  return now.toISOString().slice(0, 10);
+}
+
 function normalizeLiveData(raw) {
+  const todayIso = getTodayIstIso();
   const seenOpenKeys = new Set();
   const openList = [];
+  const closedList = [...(raw.closed_ipos || [])];
   (raw.open_ipos || []).forEach(item => {
     const key = normCompanyKey(item.name || item.full_name);
     const tUrl = item.topic_url || '';
@@ -357,15 +379,25 @@ function normalizeLiveData(raw) {
     if (dedupKey && seenOpenKeys.has(dedupKey)) return;
     if (dedupKey) seenOpenKeys.add(dedupKey);
     if (key) seenOpenKeys.add(key);
-    openList.push(item);
+    const closeIso = parseIpoCloseDateIso(item);
+    if (closeIso && closeIso < todayIso) {
+      closedList.unshift(Object.assign({}, item, { status: 'CLOSED' }));
+    } else {
+      openList.push(item);
+    }
   });
-
-  const closedList = raw.closed_ipos || [];
   const listedList = closedList.filter(c =>
     c.status === 'LISTED' ||
     (c.listing_return !== null && c.listing_return !== undefined) ||
     (c.listing_price && c.listing_price !== '—' && c.listing_price !== '-')
   );
+
+  const nfosList = (raw.nfos || []).map(n => {
+    if (n.closure_date_iso && n.closure_date_iso < todayIso && n.status !== 'CLOSED') {
+      return Object.assign({}, n, { status: 'CLOSED' });
+    }
+    return n;
+  });
 
   return {
     scraped_at: raw.scraped_at || '',
@@ -376,7 +408,7 @@ function normalizeLiveData(raw) {
     upcoming_ipos: raw.upcoming_ipos || [],
     closed_ipos: closedList,
     listed_ipos: listedList,
-    nfos: raw.nfos || [],
+    nfos: nfosList,
     sebi_filings: raw.sebi_filings || [],
     tag_urls: raw.tag_urls || {}
   };
@@ -2079,8 +2111,65 @@ function initThemeMode() {
 }
 initThemeMode();
 
+function ensureSidebarMarketSection() {
+  try {
+    const sections = document.querySelector('.sidebar-sections');
+    if (!sections || document.getElementById('wb-sidebar-markets')) return;
+    const catSec = sections.querySelector('.sidebar-section[data-section-name="categories"]');
+    const sec = document.createElement('div');
+    sec.id = 'wb-sidebar-markets';
+    sec.className = 'sidebar-section sidebar-section-wrapper sidebar-section-markets';
+    const dashUrl = window.location.hostname === 'localhost' ? '/c/ipo-nfo/5' : '/c/ipo-nfo/27';
+    sec.innerHTML = `
+      <div class="sidebar-section-header-wrapper sidebar-row">
+        <span class="sidebar-section-header sidebar-section-header-collapsable btn-flat">
+          <span class="sidebar-section-header-text">IPO &amp; NFO</span>
+        </span>
+      </div>
+      <div class="sidebar-section-content">
+        <ul class="sidebar-section-link-wrapper">
+          <li class="sidebar-section-link-wrapper">
+            <a href="${dashUrl}" id="wb-nav-ipos" class="sidebar-section-link sidebar-row">
+              <span class="sidebar-section-link-prefix icon">📈</span>
+              <span class="sidebar-section-link-content-text">IPOs</span>
+            </a>
+          </li>
+          <li class="sidebar-section-link-wrapper">
+            <a href="${dashUrl}?tab=nfos" id="wb-nav-nfos" class="sidebar-section-link sidebar-row">
+              <span class="sidebar-section-link-prefix icon">💼</span>
+              <span class="sidebar-section-link-content-text">NFOs</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    `;
+    if (catSec) {
+      sections.insertBefore(sec, catSec);
+    } else {
+      sections.appendChild(sec);
+    }
+    sec.querySelector('#wb-nav-ipos')?.addEventListener('click', (e) => {
+      if (document.body.classList.contains('wb-dash-active')) {
+        e.preventDefault();
+        appState.tab = 'overview';
+        rerenderCurrentView();
+        syncSidebarHighlight();
+      }
+    });
+    sec.querySelector('#wb-nav-nfos')?.addEventListener('click', (e) => {
+      if (document.body.classList.contains('wb-dash-active')) {
+        e.preventDefault();
+        appState.tab = 'nfos';
+        rerenderCurrentView();
+        syncSidebarHighlight();
+      }
+    });
+  } catch (e) { }
+}
+
 function syncSidebarHighlight() {
   try {
+    ensureSidebarMarketSection();
     const isDash = document.body.classList.contains('wb-dash-active');
     const sidebarLinks = document.querySelectorAll('.sidebar-wrapper a.sidebar-section-link');
     sidebarLinks.forEach(link => {
@@ -2090,7 +2179,11 @@ function syncSidebarHighlight() {
       link.classList.remove('wb-sidebar-active');
 
       const txt = (link.textContent || '').trim().toLowerCase();
-      if (isDash && txt.includes('all ipo')) {
+      if (isDash && link.id === 'wb-nav-ipos' && appState.tab !== 'nfos') {
+        link.classList.add('wb-sidebar-active');
+      } else if (isDash && link.id === 'wb-nav-nfos' && appState.tab === 'nfos') {
+        link.classList.add('wb-sidebar-active');
+      } else if (isDash && txt.includes('all ipo')) {
         link.classList.add('wb-sidebar-active');
       } else if (txt === 'topics' && isDash) {
         link.classList.remove('active');
