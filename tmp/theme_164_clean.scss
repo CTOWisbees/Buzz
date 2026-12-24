@@ -3137,10 +3137,19 @@ body.wb-theme-dark .sidebar-wrapper a.sidebar-section-link.wb-sidebar-active .si
   fill: #52e5a0 !important;
 }
 
-/* Prevent dark hover/focus background on sidebar links in Light Mode */
+/* Prevent dark hover/focus/active background on sidebar links in Light Mode */
+body:not(.wb-theme-dark) {
+  --d-sidebar-background: #ffffff !important;
+  --d-sidebar-highlight-background: #f1f5f9 !important;
+  --d-sidebar-active-background: transparent !important;
+  --d-sidebar-hover-background: #f1f5f9 !important;
+}
+
 body:not(.wb-theme-dark) .sidebar-wrapper a.sidebar-section-link:focus,
 body:not(.wb-theme-dark) .sidebar-wrapper a.sidebar-section-link:focus-visible,
-body:not(.wb-theme-dark) .sidebar-wrapper a.sidebar-section-link.active:not(.wb-sidebar-active) {
+body:not(.wb-theme-dark) .sidebar-wrapper a.sidebar-section-link.active:not(.wb-sidebar-active),
+body:not(.wb-theme-dark) .sidebar-wrapper a.sidebar-section-link.--active:not(.wb-sidebar-active),
+body:not(.wb-theme-dark) .sidebar-wrapper a.sidebar-section-link[aria-current="page"]:not(.wb-sidebar-active) {
   background-color: transparent !important;
   color: #334155 !important;
 }

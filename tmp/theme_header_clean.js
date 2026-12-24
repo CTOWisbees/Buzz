@@ -2163,6 +2163,10 @@ function syncSidebarHighlight() {
 
       const txt = (link.textContent || '').trim().toLowerCase();
       if (!isDash) return;
+      if (['all ipos', 'open ipos', 'upcoming ipos', 'closed ipos', 'all nfos', 'open nfos', 'closed nfos'].includes(txt)) {
+        link.classList.remove('active', '--active');
+        link.removeAttribute('aria-current');
+      }
       if (tab === 'overview' && txt === 'all ipos') link.classList.add('wb-sidebar-active');
       else if (tab === 'open' && txt === 'open ipos') link.classList.add('wb-sidebar-active');
       else if (tab === 'upcoming' && txt === 'upcoming ipos') link.classList.add('wb-sidebar-active');
