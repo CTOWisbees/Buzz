@@ -3136,3 +3136,23 @@ body.wb-theme-dark .sidebar-wrapper a.sidebar-section-link.wb-sidebar-active .si
   color: #52e5a0 !important;
   fill: #52e5a0 !important;
 }
+
+/* Prevent dark hover/focus background on sidebar links in Light Mode */
+body:not(.wb-theme-dark) .sidebar-wrapper a.sidebar-section-link:focus,
+body:not(.wb-theme-dark) .sidebar-wrapper a.sidebar-section-link:focus-visible,
+body:not(.wb-theme-dark) .sidebar-wrapper a.sidebar-section-link.active:not(.wb-sidebar-active) {
+  background-color: transparent !important;
+  color: #334155 !important;
+}
+
+body:not(.wb-theme-dark) .sidebar-wrapper a.sidebar-section-link:hover {
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+body:not(.wb-theme-dark) .sidebar-wrapper a.sidebar-section-link.wb-sidebar-active,
+body:not(.wb-theme-dark) .sidebar-wrapper a.sidebar-section-link.wb-sidebar-active:hover,
+body:not(.wb-theme-dark) .sidebar-wrapper a.sidebar-section-link.wb-sidebar-active:focus {
+  background-color: #e6f4ea !important;
+  color: #0f766e !important;
+}
