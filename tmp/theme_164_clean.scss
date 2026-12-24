@@ -3123,3 +3123,16 @@ body.wb-theme-dark .user-main .user-preferences .control-group .controls .instru
     width: 0 !important;
   }
 }
+
+/* Colored active icon & text in both Light Mode and Dark Mode sidebar */
+.sidebar-wrapper a.sidebar-section-link.wb-sidebar-active .sidebar-section-link-prefix svg.d-icon,
+.sidebar-wrapper a.sidebar-section-link.wb-sidebar-active .sidebar-section-link-content-text {
+  color: #0f766e !important;
+  fill: #0f766e !important;
+}
+
+body.wb-theme-dark .sidebar-wrapper a.sidebar-section-link.wb-sidebar-active .sidebar-section-link-prefix svg.d-icon,
+body.wb-theme-dark .sidebar-wrapper a.sidebar-section-link.wb-sidebar-active .sidebar-section-link-content-text {
+  color: #52e5a0 !important;
+  fill: #52e5a0 !important;
+}
