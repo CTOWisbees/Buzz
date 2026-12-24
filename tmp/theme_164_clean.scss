@@ -3110,3 +3110,16 @@ body.wb-theme-dark .user-main .user-preferences .control-group .controls .instru
     padding: 16px !important;
   }
 }
+
+/* Hide horizontal scrollbar in Users directory table while keeping scrollability */
+.users-directory .directory-table-container,
+.directory-table-container,
+.users-directory .table-container {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+  &::-webkit-scrollbar {
+    display: none !important;
+    height: 0 !important;
+    width: 0 !important;
+  }
+}
